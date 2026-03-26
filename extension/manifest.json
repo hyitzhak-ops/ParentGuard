@@ -10,6 +10,8 @@
     "scripting"
   ],
   "host_permissions": [
+    "http://localhost:3030/*",
+    "http://127.0.0.1:3030/*",
     "http://localhost:3000/*",
     "http://127.0.0.1:3000/*",
     "*://*.youtube.com/*"
@@ -19,8 +21,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["*://*.youtube.com/*"],
-      "js": ["content.js"],
+      "matches": [
+        "*://*.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ]

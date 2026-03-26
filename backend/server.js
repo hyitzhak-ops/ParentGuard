@@ -6,7 +6,7 @@ const exportImportRoutes = require('./exportImport');
 const { initCronJobs } = require('./cronjobs');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3030;
 
 // Middleware
 app.use(cors());
@@ -29,42 +29,42 @@ app.post('/visit', (req, res) => {
 
     try {
         function escapeSql(val) {
-             if (val === null || val === undefined) return 'NULL';
-             if (typeof val === 'number') return val;
-             return `'${val.toString().replace(/'/g, "''")}'`;
+            if (val === null || val === undefined) return 'NULL';
+            if (typeof val === 'number') return val;
+            return `'${val.toString().replace(/'/g, "''")}'`;
         }
 
         const query = `
             INSERT INTO visits (url, domain, title, start_time, end_time, duration)
             VALUES (${escapeSql(url)}, ${escapeSql(domain)}, ${escapeSql(title)}, ${start_time}, ${end_time || 'NULL'}, ${duration || 'NULL'})
         `;
-        
+
         const insertRes = db.run(query);
         console.log('[API] Insert visit result:', insertRes);
 
         if (insertRes && insertRes.error) {
-             console.error('[API] Database error inserting visit:', insertRes.error);
-             return res.status(500).json({ error: 'Database error', detail: insertRes.error });
+            console.error('[API] Database error inserting visit:', insertRes.error);
+            return res.status(500).json({ error: 'Database error', detail: insertRes.error });
         }
 
         // Robust ID retrieval
         let lastId = (typeof insertRes === 'number') ? insertRes : null;
         if (!lastId) {
-             const rs = db.run('SELECT id FROM visits ORDER BY id DESC LIMIT 1');
-             if (rs && rs.length > 0) lastId = rs[0].id;
+            const rs = db.run('SELECT id FROM visits ORDER BY id DESC LIMIT 1');
+            if (rs && rs.length > 0) lastId = rs[0].id;
         }
-             
+
         console.log('[API] Final lastId for risk analysis:', lastId);
 
         // Asynchronously analyze risk
         if (lastId) {
             setTimeout(() => {
-                 analyzeRisk(lastId, 'visit', url, domain, title);
+                analyzeRisk(lastId, 'visit', url, domain, title);
             }, 0);
         }
 
         res.status(201).json({ id: lastId });
-        
+
     } catch (error) {
         console.error('Error inserting visit:', error);
         res.status(500).json({ error: 'Database error' });
@@ -127,9 +127,9 @@ app.post('/youtube', (req, res) => {
 
     try {
         function escapeSql(val) {
-             if (val === null || val === undefined) return 'NULL';
-             if (typeof val === 'number') return val;
-             return `'${val.toString().replace(/'/g, "''")}'`;
+            if (val === null || val === undefined) return 'NULL';
+            if (typeof val === 'number') return val;
+            return `'${val.toString().replace(/'/g, "''")}'`;
         }
 
         const query = `
@@ -137,13 +137,13 @@ app.post('/youtube', (req, res) => {
             VALUES (${escapeSql(video_id)}, ${escapeSql(title)}, ${escapeSql(channel)}, ${watch_time || 0}, ${timestamp})
         `;
         const insertRes = db.run(query);
-        
+
         let lastId = (typeof insertRes === 'number') ? insertRes : null;
         if (!lastId) {
             const rs = db.run('SELECT id FROM youtube_activity ORDER BY id DESC LIMIT 1');
             if (rs && rs.length > 0) lastId = rs[0].id;
         }
-            
+
         if (lastId) {
             setTimeout(() => {
                 analyzeRisk(lastId, 'video', `https://youtube.com/watch?v=${video_id}`, 'youtube.com', title);
@@ -152,8 +152,8 @@ app.post('/youtube', (req, res) => {
 
         res.status(201).json({ id: lastId });
     } catch (error) {
-         console.error('Error inserting youtube activity:', error);
-         res.status(500).json({ error: 'Database error' });
+        console.error('Error inserting youtube activity:', error);
+        res.status(500).json({ error: 'Database error' });
     }
 });
 
@@ -168,16 +168,16 @@ app.get('/visits', (req, res) => {
             LEFT JOIN risk_analysis r ON v.id = r.entity_id AND r.type = 'visit'
             ORDER BY v.id DESC
         `) || [];
-        
+
         let formattedVisits = visits;
         if (visits.length === 1 && visits[0].columns && visits[0].values) {
-             formattedVisits = visits[0].values.map(row => {
-                  const obj = {};
-                  visits[0].columns.forEach((col, idx) => { obj[col] = row[idx]; });
-                  return obj;
-             });
+            formattedVisits = visits[0].values.map(row => {
+                const obj = {};
+                visits[0].columns.forEach((col, idx) => { obj[col] = row[idx]; });
+                return obj;
+            });
         }
-        
+
         // Final sanity check on the data format before sending
         console.log(`[API] Returning ${formattedVisits.length} visits`);
         res.json(formattedVisits);
@@ -247,11 +247,11 @@ app.get('/youtube', (req, res) => {
         `) || [];
         let formattedVideos = videos;
         if (videos.length === 1 && videos[0].columns && videos[0].values) {
-             formattedVideos = videos[0].values.map(row => {
-                  const obj = {};
-                  videos[0].columns.forEach((col, idx) => { obj[col] = row[idx]; });
-                  return obj;
-             });
+            formattedVideos = videos[0].values.map(row => {
+                const obj = {};
+                videos[0].columns.forEach((col, idx) => { obj[col] = row[idx]; });
+                return obj;
+            });
         }
         res.json(formattedVideos);
     } catch (error) {
@@ -264,14 +264,14 @@ app.get('/risk-analysis', (req, res) => {
         const risks = db.run(`
             SELECT * FROM risk_analysis ORDER BY created_at DESC
         `) || [];
-        
+
         let formattedRisks = risks;
         if (risks.length === 1 && risks[0].columns && risks[0].values) {
-             formattedRisks = risks[0].values.map(row => {
-                  const obj = {};
-                  risks[0].columns.forEach((col, idx) => { obj[col] = row[idx]; });
-                  return obj;
-             });
+            formattedRisks = risks[0].values.map(row => {
+                const obj = {};
+                risks[0].columns.forEach((col, idx) => { obj[col] = row[idx]; });
+                return obj;
+            });
         }
         res.json(formattedRisks);
     } catch (error) {
@@ -282,17 +282,17 @@ app.get('/risk-analysis', (req, res) => {
 
 app.get('/stats', (req, res) => {
     try {
-         const tRes = db.run('SELECT SUM(duration) as total FROM visits');
-         const sRes = db.run('SELECT COUNT(DISTINCT domain) as count FROM visits');
-         const rRes = db.run("SELECT COUNT(*) as count FROM risk_analysis WHERE risk_level IN ('medium', 'high')");
-         
-         const totalTime = tRes && tRes[0] ? tRes[0].total : 0;
-         const totalSites = sRes && sRes[0] ? sRes[0].count : 0;
-         const riskyCount = rRes && rRes[0] ? rRes[0].count : 0;
-         
-         res.json({ totalBrowsingTimeMs: totalTime || 0, totalUniqueSites: totalSites || 0, riskyEventsCount: riskyCount || 0 });
+        const tRes = db.run('SELECT SUM(duration) as total FROM visits');
+        const sRes = db.run('SELECT COUNT(DISTINCT domain) as count FROM visits');
+        const rRes = db.run("SELECT COUNT(*) as count FROM risk_analysis WHERE risk_level IN ('medium', 'high')");
+
+        const totalTime = tRes && tRes[0] ? tRes[0].total : 0;
+        const totalSites = sRes && sRes[0] ? sRes[0].count : 0;
+        const riskyCount = rRes && rRes[0] ? rRes[0].count : 0;
+
+        res.json({ totalBrowsingTimeMs: totalTime || 0, totalUniqueSites: totalSites || 0, riskyEventsCount: riskyCount || 0 });
     } catch (error) {
-         res.status(500).json({ error: 'Database error' });
+        res.status(500).json({ error: 'Database error' });
     }
 });
 

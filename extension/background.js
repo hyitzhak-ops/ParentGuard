@@ -1,7 +1,7 @@
 const tabVisits = new Map();
 let activeTabId = null;
 
-const BACKEND_URL = 'http://127.0.0.1:3000';
+const BACKEND_URL = 'http://127.0.0.1:3030';
 
 async function updateVisitDuration(id, duration, endTime) {
     if (!id) return;
@@ -118,9 +118,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(message.payload)
         })
-        .then(res => res.json())
-        .then(data => sendResponse({ id: data.id }))
-        .catch(err => console.error('ParentGuard: Error sending youtube', err));
+            .then(res => res.json())
+            .then(data => sendResponse({ id: data.id }))
+            .catch(err => console.error('ParentGuard: Error sending youtube', err));
         return true;
     }
 

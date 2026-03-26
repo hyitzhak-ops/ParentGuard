@@ -4,7 +4,7 @@ import axios from 'axios';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Activity, Clock, ShieldAlert, Globe } from 'lucide-react';
 
-const API_BASE = 'http://localhost:3000';
+const API_BASE = 'http://localhost:3030';
 
 function formatDuration(ms) {
   const seconds = Math.floor((ms / 1000) % 60);
@@ -27,14 +27,14 @@ export default function Dashboard() {
           axios.get(`${API_BASE}/risk-analysis`)
         ]);
         setStats(statsRes.data);
-        
+
         // Process risk data for charts
         const risks = riskRes.data;
         const levelCounts = { low: 0, medium: 0, high: 0 };
         risks.forEach(r => {
-           if (levelCounts[r.risk_level] !== undefined) levelCounts[r.risk_level]++;
+          if (levelCounts[r.risk_level] !== undefined) levelCounts[r.risk_level]++;
         });
-        
+
         setRiskData([
           { name: 'Low Risk', value: levelCounts.low, color: '#10b981' }, // green-500
           { name: 'Medium Risk', value: levelCounts.medium, color: '#f59e0b' }, // amber-500
@@ -61,8 +61,8 @@ export default function Dashboard() {
 
   if (error) return (
     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl flex items-center">
-        <ShieldAlert className="w-5 h-5 mr-2 flex-shrink-0" />
-        <p>{error}</p>
+      <ShieldAlert className="w-5 h-5 mr-2 flex-shrink-0" />
+      <p>{error}</p>
     </div>
   );
 
@@ -100,33 +100,33 @@ export default function Dashboard() {
       {/* Charts Area */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-           <h3 className="text-lg font-semibold text-slate-900 mb-4">Risk Distribution</h3>
-           <div className="h-64">
-             {riskData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={riskData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
-                      {riskData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                  </PieChart>
-                </ResponsiveContainer>
-             ) : (
-                <div className="h-full flex items-center justify-center text-slate-400">No risk data available</div>
-             )}
-           </div>
-           {riskData.length > 0 && (
-             <div className="flex justify-center mt-4 space-x-6">
-               {riskData.map(entry => (
-                 <div key={entry.name} className="flex items-center">
-                    <span className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: entry.color }}></span>
-                    <span className="text-sm text-slate-600">{entry.name}</span>
-                 </div>
-               ))}
-             </div>
-           )}
+          <h3 className="text-lg font-semibold text-slate-900 mb-4">Risk Distribution</h3>
+          <div className="h-64">
+            {riskData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={riskData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                    {riskData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                </PieChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-slate-400">No risk data available</div>
+            )}
+          </div>
+          {riskData.length > 0 && (
+            <div className="flex justify-center mt-4 space-x-6">
+              {riskData.map(entry => (
+                <div key={entry.name} className="flex items-center">
+                  <span className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: entry.color }}></span>
+                  <span className="text-sm text-slate-600">{entry.name}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
